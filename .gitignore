@@ -1,0 +1,84 @@
+# ─── Python ─────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.spec
+
+# ─── Environment / Secrets ──────────────────
+.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.pub
+*.asc
+*.gpg
+.envrc
+
+# ─── SSH ────────────────────────────────────
+.ssh/
+id_rsa
+id_ed25519
+id_ecdsa
+
+# ─── Runtime / State ────────────────────────
+*.pid
+*.lock
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# ─── Logs ───────────────────────────────────
+*.log
+logs/
+*.jsonl
+
+# ─── Workspace data (never commit loot) ─────
+workspace/
+intel/
+runs/
+evidence/
+reports/
+loot/
+*.json.gz
+*.tar.gz
+*.zip
+*.tar
+
+# ─── OS ─────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ─── IDE ────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── Node (if any tooling) ──────────────────
+node_modules/
+npm-debug.log*
+
+# ─── Vendor (bundled deps) ──────────────────
+_vendor/
+.npm-cache/

@@ -1,0 +1,10 @@
+# OFFX-MCP Python dependencies
+
+# MCP framework
+mcp>=1.0.0
+
+# SSH bridge
+paramiko>=3.0.0
+
+# HTTP requests (intel module)
+requests>=2.31.0

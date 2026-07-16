@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "offx-remote": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "C:\\path\\to\\OFFX-MCP\\mcp_bridge.py"
+      ],
+      "env": {
+        "OFFX_SSH_HOST": "YOUR_VPS_IP",
+        "OFFX_SSH_PORT": "22",
+        "OFFX_SSH_USER": "ubuntu",
+        "OFFX_SSH_KEY": "C:\\Users\\YOU\\.offx\\ssh_key",
+        "OFFX_EXPECTED_EGRESS_IP": "YOUR_VPN_EXIT_IP",
+        "OFFX_FORBIDDEN_EGRESS_IP": "YOUR_VPS_RAW_IP",
+        "OFFX_REMOTE_MCP_CMD": "sudo docker exec -i -e OFFX_WORKSPACE_ROOT=/opt/offx/workspace -e OFFX_EXPECTED_EGRESS_IP=YOUR_VPN_EXIT_IP -e OFFX_FORBIDDEN_EGRESS_IP=YOUR_VPS_RAW_IP offx-kali python3 /opt/offx/offx_mcp/main.py --transport stdio"
+      }
+    }
+  }
+}
