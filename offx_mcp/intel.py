@@ -97,6 +97,46 @@ class VulnIntelService:
             "data": self.cve_lookup(cve_id)["data"],
         }
 
+    def tavily_search(self, query: str, limit: int = 5, search_depth: str = "basic") -> dict[str, Any]:
+        if not self.settings.tavily_api_key:
+            return {
+                "ok": False,
+                "tool": "tavily_search",
+                "mode": "sync",
+                "summary": "TAVILY_API_KEY is not set",
+                "error": {"code": "missing_api_key", "message": "TAVILY_API_KEY environment variable is required"},
+            }
+
+        url = "https://api.tavily.com/search"
+        payload = {
+            "api_key": self.settings.tavily_api_key,
+            "query": query,
+            "search_depth": search_depth,
+            "max_results": limit,
+            "include_answer": False,
+            "include_raw_content": False,
+        }
+
+        try:
+            response = self.session.post(url, json=payload, timeout=30)
+            response.raise_for_status()
+            data = response.json()
+            return {
+                "ok": True,
+                "tool": "tavily_search",
+                "mode": "sync",
+                "summary": f"found {len(data.get('results', []))} results for '{query}'",
+                "data": data,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "tool": "tavily_search",
+                "mode": "sync",
+                "summary": f"tavily search failed: {exc}",
+                "error": {"code": "api_error", "message": str(exc)},
+            }
+
     def exploit_search(self, cve_id: str = "", query: str = "") -> dict[str, Any]:
         needle = cve_id.upper().strip() or query.strip()
         matches: list[dict[str, Any]] = []

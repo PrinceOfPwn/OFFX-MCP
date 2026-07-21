@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
@@ -23,8 +24,11 @@ def stderr_tail(value: str, lines: int = 20) -> str:
     return "\n".join(chunks[-lines:])
 
 
-def shell_join(parts: Iterable[str]) -> str:
-    return " ".join(shlex.quote(str(part)) for part in parts if str(part))
+def shell_join(parts: Iterable[Any]) -> str:
+    str_parts = [str(part) for part in parts if str(part)]
+    if os.name == "nt":
+        return subprocess.list2cmdline(str_parts)
+    return " ".join(shlex.quote(p) for p in str_parts)
 
 
 def json_dumps(value: Any) -> str:
@@ -45,6 +49,11 @@ def first_non_empty(*values: str) -> str:
 def env_assignments(env: dict[str, str] | None) -> str:
     if not env:
         return ""
+    if os.name == "nt":
+        # On Windows, list2cmdline takes care of escaping
+        # but setting env variables directly in a command string is tricky.
+        # This is best effort for Windows if used in a shell=True context.
+        return " ".join(f"{key}={subprocess.list2cmdline([str(value)])}" for key, value in env.items())
     return " ".join(f"{key}={shlex.quote(str(value))}" for key, value in env.items())
 
 
