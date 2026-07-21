@@ -21,7 +21,7 @@ if __package__ in {None, ""}:
     from offx_mcp.opsec import ExecutionEngine, OpsecError, command_exists
     from offx_mcp.shared_state import SharedStateStore
     from offx_mcp.syncer import WikiGitSyncer
-    from offx_mcp.utils import parse_targets, utc_now_iso
+    from offx_mcp.utils import parse_targets, utc_now_iso, shell_join
 else:
     from .audit import AuditTrailLogger
     from .config import get_settings, safe_slug
@@ -30,7 +30,7 @@ else:
     from .opsec import ExecutionEngine, OpsecError, command_exists
     from .shared_state import SharedStateStore
     from .syncer import WikiGitSyncer
-    from .utils import parse_targets, utc_now_iso
+    from .utils import parse_targets, utc_now_iso, shell_join
 
 logging.basicConfig(level=logging.INFO, format="[offx-mcp] %(levelname)s %(message)s")
 logger = logging.getLogger("offx-mcp")
@@ -362,7 +362,7 @@ def _nmap_command(target: str, scan_type: str, ports: str, extra: str) -> str:
     if extra.strip():
         parts.append(extra.strip())
     parts.append(target.strip())
-    return " ".join(parts)
+    return shell_join(parts)
 
 
 @MCP.tool()
@@ -423,7 +423,7 @@ def nmap_advanced_scan(
     return _run_command(
         tool="nmap_advanced_scan",
         level="active",
-        command=" ".join(parts),
+        command=shell_join(parts),
         timeout=timeout,
         target=target,
         mode=mode,
@@ -449,7 +449,7 @@ def httpx_probe(targets: str = "", targets_file: str = "", ports: str = "", addi
     return _run_command(
         tool="httpx_probe",
         level="active",
-        command=" ".join(parts),
+        command=shell_join(parts),
         timeout=timeout,
         target=",".join(parsed_targets) if parsed_targets else str(target_file_path),
         mode=mode,
@@ -472,7 +472,7 @@ def netexec_scan(protocol: str, target: str, username: str = "", password: str =
         parts.extend(["-p", password.strip()])
     if additional_args.strip():
         parts.append(additional_args.strip())
-    return _run_command(tool="netexec_scan", level="active", command=" ".join(parts), timeout=timeout, target=target, mode=mode, run_id=run_id)
+    return _run_command(tool="netexec_scan", level="active", command=shell_join(parts), timeout=timeout, target=target, mode=mode, run_id=run_id)
 
 
 @MCP.tool()
@@ -482,12 +482,12 @@ def feroxbuster_scan(url: str, wordlist: str = "", additional_args: str = "", mo
     dep = _dependency_or_continue("feroxbuster_scan", ["feroxbuster"])
     if dep:
         return dep
-    parts = ["feroxbuster", "-u", shlex.quote(url.strip())]
+    parts = ["feroxbuster", "-u", url.strip()]
     if wordlist.strip():
         parts.extend(["-w", wordlist.strip()])
     if additional_args.strip():
         parts.append(additional_args.strip())
-    return _run_command(tool="feroxbuster_scan", level="active", command=" ".join(parts), timeout=timeout, target=url, mode=mode, run_id=run_id)
+    return _run_command(tool="feroxbuster_scan", level="active", command=shell_join(parts), timeout=timeout, target=url, mode=mode, run_id=run_id)
 
 
 @MCP.tool()
@@ -497,14 +497,14 @@ def ffuf_scan(url: str, wordlist: str, matcher: str = "", filter_expr: str = "",
     dep = _dependency_or_continue("ffuf_scan", ["ffuf"])
     if dep:
         return dep
-    parts = ["ffuf", "-u", shlex.quote(url.strip()), "-w", wordlist.strip()]
+    parts = ["ffuf", "-u", url.strip(), "-w", wordlist.strip()]
     if matcher.strip():
         parts.extend(["-mc", matcher.strip()])
     if filter_expr.strip():
         parts.extend(["-fc", filter_expr.strip()])
     if additional_args.strip():
         parts.append(additional_args.strip())
-    return _run_command(tool="ffuf_scan", level="active", command=" ".join(parts), timeout=timeout, target=url, mode=mode, run_id=run_id)
+    return _run_command(tool="ffuf_scan", level="active", command=shell_join(parts), timeout=timeout, target=url, mode=mode, run_id=run_id)
 
 
 @MCP.tool()
@@ -514,10 +514,10 @@ def katana_crawl(url: str, depth: int = 3, additional_args: str = "", mode: str 
     dep = _dependency_or_continue("katana_crawl", ["katana"])
     if dep:
         return dep
-    parts = ["katana", "-u", shlex.quote(url.strip()), "-d", str(depth)]
+    parts = ["katana", "-u", url.strip(), "-d", str(depth)]
     if additional_args.strip():
         parts.append(additional_args.strip())
-    return _run_command(tool="katana_crawl", level="active", command=" ".join(parts), timeout=timeout, target=url, mode=mode, run_id=run_id)
+    return _run_command(tool="katana_crawl", level="active", command=shell_join(parts), timeout=timeout, target=url, mode=mode, run_id=run_id)
 
 
 @MCP.tool()
@@ -539,7 +539,7 @@ def hydra_attack(target: str, service: str, username: str = "", username_file: s
     if additional_args.strip():
         parts.append(additional_args.strip())
     parts.extend([target.strip(), service.strip()])
-    return _run_command(tool="hydra_attack", level="active", command=" ".join(parts), timeout=timeout, target=target, mode=mode, run_id=run_id)
+    return _run_command(tool="hydra_attack", level="active", command=shell_join(parts), timeout=timeout, target=target, mode=mode, run_id=run_id)
 
 
 @MCP.tool()
@@ -549,12 +549,12 @@ def sqlmap_scan(url: str, data: str = "", additional_args: str = "", mode: str =
     dep = _dependency_or_continue("sqlmap_scan", ["sqlmap"])
     if dep:
         return dep
-    parts = ["sqlmap", "-u", shlex.quote(url.strip()), "--batch"]
+    parts = ["sqlmap", "-u", url.strip(), "--batch"]
     if data.strip():
-        parts.extend(["--data", shlex.quote(data.strip())])
+        parts.extend(["--data", data.strip()])
     if additional_args.strip():
         parts.append(additional_args.strip())
-    return _run_command(tool="sqlmap_scan", level="active", command=" ".join(parts), timeout=timeout, target=url, mode=mode, run_id=run_id)
+    return _run_command(tool="sqlmap_scan", level="active", command=shell_join(parts), timeout=timeout, target=url, mode=mode, run_id=run_id)
 
 
 @MCP.tool()
@@ -573,7 +573,7 @@ def smbmap_scan(target: str, username: str = "", password: str = "", domain: str
         parts.extend(["-d", domain.strip()])
     if additional_args.strip():
         parts.append(additional_args.strip())
-    return _run_command(tool="smbmap_scan", level="active", command=" ".join(parts), timeout=timeout, target=target, mode=mode, run_id=run_id)
+    return _run_command(tool="smbmap_scan", level="active", command=shell_join(parts), timeout=timeout, target=target, mode=mode, run_id=run_id)
 
 
 @MCP.tool()
@@ -583,7 +583,7 @@ def nuclei_scan(target: str, severity: str = "", tags: str = "", template: str =
     dep = _dependency_or_continue("nuclei_scan", ["nuclei"])
     if dep:
         return dep
-    parts = ["nuclei", "-u", shlex.quote(target.strip())]
+    parts = ["nuclei", "-u", target.strip()]
     if severity.strip():
         parts.extend(["-severity", severity.strip()])
     if tags.strip():
@@ -592,7 +592,7 @@ def nuclei_scan(target: str, severity: str = "", tags: str = "", template: str =
         parts.extend(["-t", template.strip()])
     if additional_args.strip():
         parts.append(additional_args.strip())
-    return _run_command(tool="nuclei_scan", level="active", command=" ".join(parts), timeout=timeout, target=target, mode=mode, run_id=run_id)
+    return _run_command(tool="nuclei_scan", level="active", command=shell_join(parts), timeout=timeout, target=target, mode=mode, run_id=run_id)
 
 
 @MCP.tool()
@@ -629,13 +629,19 @@ def web_evidence_screenshotter(targets: str = "", targets_file: str = "", run_id
             "print(len(urls))",
         ]
     )
-    command = " && ".join(
-        [
-            f"{shlex.quote(_httpx_binary())} -silent -json -l {shlex.quote(str(target_file_path))} -o {shlex.quote(str(httpx_output))}" + (f" -ports {ports.strip()}" if ports.strip() else ""),
-            f"python3 -c {shlex.quote(filter_script)}",
-            f"EyeWitness --web -f {shlex.quote(str(urls_path))} --no-prompt -d {shlex.quote(str(evidence_dir))}",
-        ]
-    )
+
+    httpx_parts = [_httpx_binary(), "-silent", "-json", "-l", str(target_file_path), "-o", str(httpx_output)]
+    if ports.strip():
+        httpx_parts.extend(["-ports", ports.strip()])
+
+    python_parts = ["python3", "-c", filter_script]
+    eyewitness_parts = ["EyeWitness", "--web", "-f", str(urls_path), "--no-prompt", "-d", str(evidence_dir)]
+
+    command = " && ".join([
+        shell_join(httpx_parts),
+        shell_join(python_parts),
+        shell_join(eyewitness_parts)
+    ])
     artifacts = [str(httpx_output), str(urls_path), str(evidence_dir / "report.html")]
     return _submit_command_job(
         tool="web_evidence_screenshotter",
@@ -686,6 +692,13 @@ def exploit_search(cve_id: str = "", query: str = "", run_id: str = "") -> dict[
 def package_vuln_lookup(ecosystem: str, package_name: str, version: str, run_id: str = "") -> dict[str, Any]:
     """Look up known vulnerabilities for a package/version via OSV (PyPI, npm, Go, Maven, etc.)."""
     return INTEL.package_vuln_lookup(ecosystem, package_name, version)
+
+
+@MCP.tool()
+@audited_tool("tavily_search", "passive", lambda *a, **k: "sync")
+def tavily_search(query: str, limit: int = 5, search_depth: str = "basic", run_id: str = "") -> dict[str, Any]:
+    """Search the web using Tavily Search API. Needs TAVILY_API_KEY environment variable."""
+    return INTEL.tavily_search(query, limit=limit, search_depth=search_depth)
 
 
 # ─────────────────────────────────────────────

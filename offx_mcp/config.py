@@ -17,6 +17,7 @@ class Settings:
     job_workers: int
     github_token: str
     nvd_api_key: str
+    tavily_api_key: str
 
     @property
     def runs_root(self) -> Path:
@@ -68,6 +69,7 @@ def get_settings() -> Settings:
         job_workers=int(os.environ.get("OFFX_JOB_WORKERS", "5")),
         github_token=os.environ.get("GITHUB_TOKEN", ""),
         nvd_api_key=os.environ.get("NVD_API_KEY", ""),
+        tavily_api_key=os.environ.get("TAVILY_API_KEY", ""),
     )
     settings.ensure_workspace()
     return settings
